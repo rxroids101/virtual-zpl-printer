@@ -65,7 +65,7 @@ func (c *canvas) drawPDF417WithModuleWidth(bc *zpl.BarcodePDF417, moduleWidth in
 
 	// Handle orientation by rotating the image if needed
 	var finalImg image.Image = pdfImg
-	switch bc.Orientation {
+	switch c.barcodeOrientation(bc.Orientation) {
 	case zpl.OrientationRotated90:
 		finalImg = rotateImage90CW(pdfImg)
 	case zpl.OrientationRotated180:

@@ -530,8 +530,6 @@ func (c *canvas) drawBarcode128(bc *zpl.BarcodeCode128, moduleWidth int) {
 		totalModules += w
 	}
 
-	x := c.curX
-	y := c.curY
 	height := bc.Height
 	if height == 0 {
 		height = c.barcodeHeight // Use ^BY height
@@ -542,56 +540,115 @@ func (c *canvas) drawBarcode128(bc *zpl.BarcodeCode128, moduleWidth int) {
 
 	col := color.RGBA{0, 0, 0, 255}
 
-	// Draw each symbol
-	currentX := x
+	// Lay the symbol out flat (bars at 0,0, running right), then map every
+	// rectangle through the barcode's orientation.
+	var bars []image.Rectangle
+	cur := 0
 	for _, v := range values {
-		pattern := code128Patterns[v]
 		isBar := true
-		for _, width := range pattern {
+		for _, width := range code128Patterns[v] {
 			if isBar {
-				c.recordRects(PaintBlack, image.Rect(currentX, y, currentX+width*moduleWidth, y+height))
-				// Draw bar
-				for dx := 0; dx < width*moduleWidth; dx++ {
-					for dy := 0; dy < height; dy++ {
-						c.img.Set(currentX+dx, y+dy, col)
-					}
-				}
+				bars = append(bars, image.Rect(cur, 0, cur+width*moduleWidth, height))
 			}
-			currentX += width * moduleWidth
+			cur += width * moduleWidth
 			isBar = !isBar
 		}
 	}
-
-	// Draw stop pattern
 	isBar := true
 	for _, width := range code128Stop {
 		if isBar {
-			c.recordRects(PaintBlack, image.Rect(currentX, y, currentX+width*moduleWidth, y+height))
-			for dx := 0; dx < width*moduleWidth; dx++ {
-				for dy := 0; dy < height; dy++ {
-					c.img.Set(currentX+dx, y+dy, col)
-				}
-			}
+			bars = append(bars, image.Rect(cur, 0, cur+width*moduleWidth, height))
 		}
-		currentX += width * moduleWidth
+		cur += width * moduleWidth
 		isBar = !isBar
 	}
 
-	// Draw the interpretation line: font A magnified by the module width,
+	// The interpretation line: font A magnified by the module width,
 	// centered on the bars, one magnified dot away from them.
+	var interp []image.Rectangle
 	if bc.PrintInterpretation {
 		mag := max(moduleWidth, 1)
-		textX := x + (totalModules*moduleWidth-fontAWidth(bc.Data, mag))/2
-		textY := y + height + mag
+		textX := (totalModules*moduleWidth - fontAWidth(bc.Data, mag)) / 2
+		textY := height + mag
 		if bc.InterpretationAbove {
-			textY = y - (fontACapRows+1)*mag
+			textY = -(fontACapRows + 1) * mag
 		}
-		c.drawFontA(bc.Data, textX, textY, mag, col)
+		interp = fontARects(bc.Data, textX, textY, mag)
 	}
+
+	f := newBarcodeFrame(c.barcodeOrientation(bc.Orientation), c.curX, c.curY, totalModules*moduleWidth, height)
+	c.fillRects(f.rects(bars), col)
+	c.fillRects(f.rects(interp), col)
 }
 
 // drawBarcodeDefault stores barcode defaults on the canvas
 func (c *canvas) setBarcodeDefault(bd *zpl.BarcodeDefault) {
 	c.barcodeModuleWidth = bd.ModuleWidth
 	c.barcodeHeight = bd.Height
+}
+
+// barcodeOrientation resolves a barcode's orientation: an omitted parameter
+// takes the ^FW default.
+func (c *canvas) barcodeOrientation(o zpl.Orientation) zpl.Orientation {
+	switch o {
+	case zpl.OrientationDefault:
+		if c.fieldDirection == zpl.OrientationDefault {
+			return zpl.OrientationNormal
+		}
+		return c.fieldDirection
+	case zpl.OrientationNormal, zpl.OrientationRotated90, zpl.OrientationRotated180, zpl.OrientationRotated270:
+		return o
+	}
+	return zpl.OrientationNormal
+}
+
+// barcodeFrame maps a barcode drawn flat, with its bars' top-left corner at
+// 0,0 and a w x h bounding box, onto the label. The flat drawing is rotated
+// about that corner and moved so the bars' rotated bounding box starts at the
+// field origin, as ^FO does for rotated fields on a printer. Anything drawn
+// outside the bars, like the interpretation line, rotates with them.
+type barcodeFrame struct {
+	orient zpl.Orientation
+	x, y   int // field origin
+	w, h   int // flat bars bounding box
+}
+
+func newBarcodeFrame(o zpl.Orientation, x, y, w, h int) barcodeFrame {
+	return barcodeFrame{orient: o, x: x, y: y, w: w, h: h}
+}
+
+// point maps a flat point (a pixel edge, not a pixel centre).
+func (f barcodeFrame) point(px, py int) image.Point {
+	switch f.orient {
+	case zpl.OrientationRotated90: // clockwise: flat right runs down, flat up runs right
+		return image.Pt(f.x+f.h-py, f.y+px)
+	case zpl.OrientationRotated180:
+		return image.Pt(f.x+f.w-px, f.y+f.h-py)
+	case zpl.OrientationRotated270: // flat right runs up, flat up runs left
+		return image.Pt(f.x+py, f.y+f.w-px)
+	}
+	return image.Pt(f.x+px, f.y+py)
+}
+
+func (f barcodeFrame) rects(in []image.Rectangle) []image.Rectangle {
+	out := make([]image.Rectangle, 0, len(in))
+	for _, r := range in {
+		a, b := f.point(r.Min.X, r.Min.Y), f.point(r.Max.X, r.Max.Y)
+		out = append(out, image.Rectangle{Min: a, Max: b}.Canon())
+	}
+	return out
+}
+
+// fillRects paints rectangles onto the canvas and records them.
+func (c *canvas) fillRects(rects []image.Rectangle, col color.RGBA) {
+	b := c.img.Bounds()
+	for _, rc := range rects {
+		rc = rc.Intersect(b)
+		for py := rc.Min.Y; py < rc.Max.Y; py++ {
+			for px := rc.Min.X; px < rc.Max.X; px++ {
+				c.img.Set(px, py, col)
+			}
+		}
+	}
+	c.recordRects(PaintBlack, rects...)
 }

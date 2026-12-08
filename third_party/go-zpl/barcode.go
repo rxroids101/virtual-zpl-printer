@@ -109,7 +109,7 @@ func (b *BarcodeCode128) ZPL() string {
 		checkDigit = 'Y'
 	}
 	return fmt.Sprintf("^BC%c,%d,%c,%c,%c,%c^FD%s^FS",
-		b.Orientation, b.Height, printInterp, interpAbove, checkDigit, b.Mode, b.Data)
+		b.Orientation.orNormal(), b.Height, printInterp, interpAbove, checkDigit, b.Mode, b.Data)
 }
 
 // WriteTo writes the ZPL to the writer.
@@ -174,7 +174,7 @@ func (b *BarcodeCode39) ZPL() string {
 		interpAbove = 'Y'
 	}
 	return fmt.Sprintf("^B3%c,%c,%d,%c,%c^FD%s^FS",
-		b.Orientation, checkDigit, b.Height, printInterp, interpAbove, b.Data)
+		b.Orientation.orNormal(), checkDigit, b.Height, printInterp, interpAbove, b.Data)
 }
 
 // WriteTo writes the ZPL to the writer.
@@ -248,7 +248,7 @@ func (b *BarcodeQR) ZPL() string {
 	// ^BQo,m,s - o=orientation, m=model, s=magnification
 	// ^FDerror_correction,data
 	return fmt.Sprintf("^BQ%c,%d,%d^FD%cA,%s^FS",
-		b.Orientation, b.Model, b.MagnificationFactor, b.ErrorCorrection, b.Data)
+		b.Orientation.orNormal(), b.Model, b.MagnificationFactor, b.ErrorCorrection, b.Data)
 }
 
 // WriteTo writes the ZPL to the writer.
@@ -313,7 +313,7 @@ func (b *BarcodeDataMatrix) WithRectangular() *BarcodeDataMatrix {
 // ZPL returns the ZPL representation.
 func (b *BarcodeDataMatrix) ZPL() string {
 	return fmt.Sprintf("^BX%c,%d,%d,%d,%d,%d,%c,%d^FD%s^FS",
-		b.Orientation, b.Height, b.QualityLevel, b.Columns, b.Rows,
+		b.Orientation.orNormal(), b.Height, b.QualityLevel, b.Columns, b.Rows,
 		b.FormatID, b.EscapeChar, b.AspectRatio, b.Data)
 }
 
@@ -384,7 +384,7 @@ func (b *BarcodePDF417) ZPL() string {
 		truncate = 'Y'
 	}
 	return fmt.Sprintf("^B7%c,%d,%d,%d,%d,%c^FD%s^FS",
-		b.Orientation, b.Height, b.SecurityLevel, b.DataColumns, b.Rows, truncate, b.Data)
+		b.Orientation.orNormal(), b.Height, b.SecurityLevel, b.DataColumns, b.Rows, truncate, b.Data)
 }
 
 // WriteTo writes the ZPL to the writer.
@@ -456,7 +456,7 @@ func (b *BarcodeAztec) ZPL() string {
 		menu = 'Y'
 	}
 	return fmt.Sprintf("^BO%c,%d,%c,%d,%c,%d,%s^FD%s^FS",
-		b.Orientation, b.Magnification, ecic, b.ErrorCorrection, menu, b.SymbolCount, b.SymbolID, b.Data)
+		b.Orientation.orNormal(), b.Magnification, ecic, b.ErrorCorrection, menu, b.SymbolCount, b.SymbolID, b.Data)
 }
 
 // WriteTo writes the ZPL to the writer.
@@ -509,7 +509,7 @@ func (b *BarcodeEAN13) ZPL() string {
 		interpAbove = 'Y'
 	}
 	return fmt.Sprintf("^BE%c,%d,%c,%c^FD%s^FS",
-		b.Orientation, b.Height, printInterp, interpAbove, b.Data)
+		b.Orientation.orNormal(), b.Height, printInterp, interpAbove, b.Data)
 }
 
 // WriteTo writes the ZPL to the writer.
@@ -574,7 +574,7 @@ func (b *BarcodeUPCA) ZPL() string {
 		checkDigit = 'N'
 	}
 	return fmt.Sprintf("^BU%c,%d,%c,%c,%c^FD%s^FS",
-		b.Orientation, b.Height, printInterp, interpAbove, checkDigit, b.Data)
+		b.Orientation.orNormal(), b.Height, printInterp, interpAbove, checkDigit, b.Data)
 }
 
 // WriteTo writes the ZPL to the writer.
@@ -639,7 +639,7 @@ func (b *BarcodeInterleaved2of5) ZPL() string {
 		interpAbove = 'Y'
 	}
 	return fmt.Sprintf("^B2%c,%d,%c,%c,%c^FD%s^FS",
-		b.Orientation, b.Height, printInterp, interpAbove, checkDigit, b.Data)
+		b.Orientation.orNormal(), b.Height, printInterp, interpAbove, checkDigit, b.Data)
 }
 
 // WriteTo writes the ZPL to the writer.

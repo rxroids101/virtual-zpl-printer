@@ -54,7 +54,7 @@ func (c *canvas) drawDataMatrix(bc *zpl.BarcodeDataMatrix) {
 
 	// Handle orientation by rotating the image if needed
 	var finalImg image.Image = dmImg
-	switch bc.Orientation {
+	switch c.barcodeOrientation(bc.Orientation) {
 	case zpl.OrientationRotated90:
 		finalImg = rotateImage90CW(dmImg)
 	case zpl.OrientationRotated180:
