@@ -63,7 +63,7 @@ func (c *canvas) drawQRCode(bc *zpl.BarcodeQR) {
 
 	// Handle orientation by rotating the QR code image if needed
 	var finalImg = qrImg
-	switch bc.Orientation {
+	switch c.barcodeOrientation(bc.Orientation) {
 	case zpl.OrientationRotated90: // 90° clockwise
 		finalImg = rotateImage90CW(qrImg)
 	case zpl.OrientationRotated180: // 180°

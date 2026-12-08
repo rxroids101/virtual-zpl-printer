@@ -25,7 +25,18 @@ const (
 	OrientationRotated180 Orientation = 'I'
 	// OrientationRotated270 is 270° clockwise rotation.
 	OrientationRotated270 Orientation = 'B'
+	// OrientationDefault means the orientation parameter was omitted, so the
+	// field takes the ^FW default (normal if ^FW was not used).
+	OrientationDefault Orientation = 0
 )
+
+// orNormal maps OrientationDefault to OrientationNormal for serialization.
+func (o Orientation) orNormal() Orientation {
+	if o == OrientationDefault {
+		return OrientationNormal
+	}
+	return o
+}
 
 // Justification represents text justification in field blocks.
 type Justification rune

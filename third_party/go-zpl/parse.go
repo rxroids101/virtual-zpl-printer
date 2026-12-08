@@ -617,7 +617,7 @@ func (p *parser) readBarcodeFieldData() (data string, hexIndicator rune, ok bool
 
 func (p *parser) parseBarcodeCode128() error {
 	params := p.readParams()
-	orient := OrientationNormal
+	orient := OrientationDefault
 	if getParam(params, 0) != "" {
 		orient = Orientation(getParam(params, 0)[0])
 	}
@@ -651,7 +651,7 @@ func (p *parser) parseBarcodeQR() error {
 	// Data format: ^FD[error_correction][mode],[data]^FS
 	// e.g., ^FDMA,HelloWorld^FS means Medium error correction, Auto mode, data "HelloWorld"
 	params := p.readParams()
-	orient := OrientationNormal
+	orient := OrientationDefault
 	if getParam(params, 0) != "" {
 		orient = Orientation(getParam(params, 0)[0])
 	}
@@ -703,7 +703,7 @@ func (p *parser) parseBarcodeDataMatrix() error {
 	// d=columns, e=rows, f=format ID, g=escape char, h=aspect ratio
 	params := p.readParams()
 
-	orient := OrientationNormal
+	orient := OrientationDefault
 	if getParam(params, 0) != "" {
 		orient = Orientation(getParam(params, 0)[0])
 	}
@@ -741,7 +741,7 @@ func (p *parser) parseBarcodePDF417() error {
 	// c=data columns (1-30), r=rows (3-90), t=truncate (Y/N)
 	params := p.readParams()
 
-	orient := OrientationNormal
+	orient := OrientationDefault
 	if getParam(params, 0) != "" {
 		orient = Orientation(getParam(params, 0)[0])
 	}
@@ -775,7 +775,7 @@ func (p *parser) parseBarcodeAztec() error {
 	// d=error correction/size, e=menu symbol (Y/N), f=symbols for append, g=ID
 	params := p.readParams()
 
-	orient := OrientationNormal
+	orient := OrientationDefault
 	if getParam(params, 0) != "" {
 		orient = Orientation(getParam(params, 0)[0])
 	}

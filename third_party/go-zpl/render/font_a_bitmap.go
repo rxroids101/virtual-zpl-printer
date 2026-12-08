@@ -2,7 +2,6 @@ package render
 
 import (
 	"image"
-	"image/color"
 	"strings"
 )
 
@@ -124,10 +123,10 @@ func fontAWidth(text string, mag int) int {
 	return (n*fontAPitch - 1) * mag
 }
 
-// drawFontA draws text in font A with its top-left cell corner at (x, y),
-// each dot magnified to a mag x mag square. Characters without a glyph leave
-// a blank cell.
-func (c *canvas) drawFontA(text string, x, y, mag int, col color.RGBA) {
+// fontARects returns the dots of text in font A, with its top-left cell
+// corner at (x, y) and each dot magnified to a mag x mag square. Characters
+// without a glyph leave a blank cell.
+func fontARects(text string, x, y, mag int) []image.Rectangle {
 	var rects []image.Rectangle
 	for i, r := range []rune(text) {
 		gx := x + i*fontAPitch*mag
@@ -147,12 +146,5 @@ func (c *canvas) drawFontA(text string, x, y, mag int, col color.RGBA) {
 			}
 		}
 	}
-	for _, rc := range rects {
-		for py := rc.Min.Y; py < rc.Max.Y; py++ {
-			for px := rc.Min.X; px < rc.Max.X; px++ {
-				c.img.Set(px, py, col)
-			}
-		}
-	}
-	c.recordRects(PaintBlack, rects...)
+	return rects
 }

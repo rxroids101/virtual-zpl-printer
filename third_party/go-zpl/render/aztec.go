@@ -54,7 +54,7 @@ func (c *canvas) drawAztec(bc *zpl.BarcodeAztec) {
 
 	// Handle orientation by rotating the image if needed
 	var finalImg image.Image = az
-	switch bc.Orientation {
+	switch c.barcodeOrientation(bc.Orientation) {
 	case zpl.OrientationRotated90:
 		finalImg = rotateImage90CW(az)
 	case zpl.OrientationRotated180:
